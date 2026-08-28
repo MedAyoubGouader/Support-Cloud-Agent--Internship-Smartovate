@@ -1,0 +1,295 @@
+<!DOCTYPE html> 
+<html lang="fr"> 
+<head> 
+<meta charset="UTF-8"> 
+<meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+<title>Smartovate - Support Agent IA</title> 
+<style> 
+:root{--navy:#172033;--navy2:#232f3e;--orange:#ff9900;--bg:#eef2f7;--card:#fff;--text:#172033;--muted:#64748b;--user:#2563eb;--agent:#f1f5f9;--border:#e2e8f0;--ok:#10b981;--danger:#ef4444} *{box-sizing:border-box} body{margin:0;min-height:100vh;background:linear-gradient(135deg,#eef2f7,#e8edf5);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);display:flex;justify-content:center;align-items:center;padding:20px} .chat-container{width:min(980px,100%);height:min(900px,94vh);background:var(--card);border:1px solid var(--border);border-radius:22px;box-shadow:0 20px 60px rgba(15,23,42,.14);display:flex;flex-direction:column;overflow:hidden} .chat-header{background:linear-gradient(135deg,var(--navy2),var(--navy));color:#fff;padding:18px 22px;display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--orange)} .logo{width:44px;height:44px;border-radius:12px;background:var(--orange);display:grid;place-items:center;font-weight:800;font-size:18px;color:#172033} .header-info{flex:1;min-width:0}.header-title{font-size:1.08rem;font-weight:700}.header-subtitle{font-size:.78rem;color:#cbd5e1;margin-top:3px} .connection{display:flex;align-items:center;gap:7px;font-size:.78rem;padding:7px 10px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.06)} .status-dot{width:9px;height:9px;border-radius:50%;background:#94a3b8}.status-dot.connected{background:var(--ok);box-shadow:0 0 10px rgba(16,185,129,.8)}.status-dot.error{background:var(--danger)} .chat-messages{flex:1;padding:28px;overflow-y:auto;display:flex;flex-direction:column;gap:18px;background:#f8fafc;scroll-behavior:smooth} .welcome{align-self:center;text-align:center;max-width:620px;color:var(--muted);padding:10px 0 8px}.welcome h2{margin:0 0 7px;color:var(--text);font-size:1.2rem}.welcome p{margin:0;font-size:.9rem} .message-row{display:flex;gap:10px;max-width:82%;animation:appear .18s ease}.message-row.user{align-self:flex-end;flex-direction:row-reverse}.message-row.agent{align-self:flex-start} .avatar{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;font-size:.72rem;font-weight:800}.agent .avatar{background:#e2e8f0;color:var(--navy2)}.user .avatar{background:#dbeafe;color:#1d4ed8} .message{padding:13px 16px;border-radius:16px;line-height:1.55;font-size:.94rem;white-space:pre-wrap;word-break:break-word;box-shadow:0 2px 8px rgba(15,23,42,.05)} .user-message{background:var(--user);color:#fff;border-bottom-right-radius:4px}.agent-message{background:#fff;color:var(--text);border:1px solid var(--border);border-bottom-left-radius:4px} .streaming::after{content:"";display:inline-block;width:6px;height:16px;margin-left:4px;vertical-align:-3px;background:var(--orange);animation:blink .8s infinite} .typing{display:flex;align-items:center;gap:5px;padding:14px 16px}.typing span{width:7px;height:7px;background:#94a3b8;border-radius:50%;animation:bounce 1s infinite}.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s} .chat-input-area{padding:15px 20px 18px;background:#fff;border-top:1px solid var(--border)}.input-wrap{display:flex;gap:10px;align-items:flex-end}.chat-input{flex:1;resize:none;min-height:48px;max-height:140px;padding:13px 15px;border:1px solid #cbd5e1;border-radius:14px;outline:none;font:inherit;background:#f8fafc}.chat-input:focus{border-color:#60a5fa;background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.1)}.send-btn{width:110px;height:48px;border:0;border-radius:14px;background:var(--orange);color:#172033;font-weight:750;cursor:pointer;transition:.18s}.send-btn:hover:not(:disabled){transform:translateY(-1px);background:#ffad26}.send-btn:disabled{background:#cbd5e1;color:#64748b;cursor:not-allowed}.footer{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:#94a3b8;font-size:.72rem}.session{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%} .reconnect{display:none;border:0;background:transparent;color:#2563eb;font-size:.72rem;cursor:pointer}.reconnect.show{display:block} @media(max-width:650px){body{padding:0}.chat-container{height:100vh;border-radius:0}.chat-messages{padding:18px}.message-row{max-width:92%}.chat-header{padding:14px}.connection{font-size:0}.connection .status-dot{margin:0}.chat-input-area{padding:12px}.send-btn{width:82px}} </style> </head> 
+<body> 
+<div class="chat-container"> 
+<header class="chat-header"> 
+<div class="logo">SA</div> 
+<div class="header-info"> 
+<div class="header-title">Smartovate — Support Client IA</div> 
+<div class="header-subtitle">Assistant intelligent · réponse en temps réel</div> 
+</div> 
+<div class="connection"><span id="statusDot" class="status-dot"></span><span id="statusText">Connexion...</span></div> 
+</header> 
+<main class="chat-messages" id="chatMessages"> 
+<div class="welcome" id="welcome"><h2>Bonjour 👋</h2><p>Je suis votre assistant de support Smartovate. Posez votre question et la réponse apparaîtra progressivement.</p></div> 
+</main> 
+<div class="chat-input-area"> 
+<div class="input-wrap"> 
+<textarea id="userInput" class="chat-input" rows="1" placeholder="Écrivez votre message..." aria-label="Message"></textarea> 
+<!--  CE QU'IL FAUT METTRE : -->
+<button id="sendBtn" class="send-btn">Envoyer</button>
+</div> 
+<div class="footer"> 
+<span class="session" id="sessionInfo"></span> 
+<button id="reconnectBtn" class="reconnect" onclick="connectWebSocket()">Reconnecter</button> 
+</div> 
+</div> 
+</div>
+
+<!-- ========================================================================= -->
+<!-- LOGIQUE JAVASCRIPT TOTALEMENT SYNCHRONISÉE SANS AUCUNE MODIFICATION DE DESIGN -->
+<!-- ========================================================================= -->
+<!-- ========================================================================= -->
+<!-- LOGIQUE JAVASCRIPT CORRIGÉE ET SÉCURISÉE -->
+<!-- ========================================================================= -->
+<script>
+    // URL WebSocket corrigée (sans slash final) pour l'environnement de test actif
+    const WEBSOCKET_URL = "wss://tq7slhqpph.execute-api.us-east-1.amazonaws.com/test";
+    
+    // IMPLÉMENTATION US 3.4 : URL validée de votre endpoint HTTP REST /chat sur l'étape default
+    const REST_API_URL = "https://ihyty6tzm9.execute-api.us-east-1.amazonaws.com/default/chat";
+
+    let ws;
+    let sessionId;
+    let currentAgentMessageId = null;
+
+    // Liaison avec vos identifiants HTML d'origine
+    const chatMessages = document.getElementById("chatMessages");
+    const welcomeBlock = document.getElementById("welcome");
+    const userInput = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const sessionInfo = document.getElementById("sessionInfo");
+    const reconnectBtn = document.getElementById("reconnectBtn");
+
+    // 1. Initialisation de la session (Persistance locale & Restauration US 3.4)
+    function initSession() {
+        sessionId = localStorage.getItem("session_id");
+        
+        if (!sessionId) {
+            // Première connexion : génération d'un nouvel ID de session
+            sessionId = "session_poc_" + Math.random().toString(36).substring(2, 10) + "_" + Date.now();
+            localStorage.setItem("session_id", sessionId);
+            if (sessionInfo) sessionInfo.textContent = "Session : " + sessionId;
+            connectWebSocket(); // Connexion directe au tunnel asynchrone
+        } else {
+            // Rafraîchissement détecté : récupération de l'ID existant dans le localStorage
+            if (sessionInfo) sessionInfo.textContent = "Session : " + sessionId;
+            // Appel de l'API REST HTTP GET avant de lier le WebSocket
+            chargerHistoriqueSession(sessionId);
+        }
+    }
+
+    // IMPLÉMENTATION US 3.4 : Fonction de restauration de l'historique via HTTP GET
+    async function chargerHistoriqueSession(idSession) {
+        try {
+            console.log("Restauration d'historique initiée via HTTP GET /chat pour : " + idSession);
+            updateStatus("connecting"); // Affiche l'état intermédiaire pendant le fetch
+            
+            // Appel synchrone fetch avec le paramètre de requête session_id
+            const response = await fetch(`${REST_API_URL}?session_id=${idSession}`);
+            
+            if (!response.ok) throw new Error("Impossible de récupérer l'historique sur le serveur Cloud.");
+            
+            const data = await response.json();
+            
+            // Si un historique de messages existe pour cette session dans DynamoDB
+            if (data.historique && data.historique.length > 0) {
+                // Masquer le bloc de texte de bienvenue
+                if (welcomeBlock) welcomeBlock.style.display = "none";
+                
+                console.log(data.historique.length + " anciens messages récupérés. Reconstruction visuelle...");
+                
+                // Reconstruction chronologique des anciennes bulles d'échanges à l'écran
+                data.historique.forEach(message => {
+                    appendMessage("user", message.user);
+                    appendMessage("agent", message.agent);
+                });
+            }
+        } catch (error) {
+            console.error("Erreur de restauration de la session en cache :", error);
+        } finally {
+            // Une fois la mémoire restaurée ou en cas d'historique vide, liaison avec le WebSocket
+            connectWebSocket();
+        }
+    }
+
+    // 2. Gestion de la liaison WebSocket
+    function connectWebSocket() {
+        updateStatus("connecting");
+        try {
+            ws = new WebSocket(WEBSOCKET_URL);
+            
+            ws.onopen = () => {
+                updateStatus("connected");
+                enableInput(true);
+            };
+
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                if (data.type === "chunk") {
+                    removeTypingIndicator();
+                    appendChunk(data.text);
+                } else if (data.type === "complete") {
+                    currentAgentMessageId = null;
+                    enableInput(true);
+                } else if (data.type === "error") {
+                    removeTypingIndicator();
+                    enableInput(true);
+                    alert("Erreur système AWS : " + data.message);
+                }
+            };
+
+            ws.onclose = () => {
+                updateStatus("disconnected");
+                enableInput(false);
+            };
+
+            ws.onerror = (err) => {
+                console.error("Erreur de liaison WS:", err);
+                updateStatus("disconnected");
+            };
+        } catch (e) {
+            console.error("Crash initialisation WS:", e);
+            updateStatus("disconnected");
+        }
+    }
+
+    // 3. CODE D'ENVOI UNIQUE (SÉCURITÉ DOUBLE ENTRÉE : ONCLICK ET ADDEVENTLISTENER)
+    function executerEnvoiMessage() {
+        const text = userInput.value.trim();
+        if (!text || ws.readyState !== WebSocket.OPEN) return;
+
+        if (welcomeBlock) welcomeBlock.style.display = "none";
+
+        appendMessage("user", text);
+        userInput.value = "";
+        showTypingIndicator();
+        enableInput(false); // Désactive pour éviter le double clic intempestif
+
+        // Charge utile synchronisée avec l'expression d'itinéraire AWS routeKey
+        const payload = {
+            routeKey: "sendMessage",
+            session_id: sessionId,
+            message: text
+        };
+
+        ws.send(JSON.stringify(payload));
+    }
+
+    // SÉCURITÉ 1 : Cette fonction répond au bouton si le 'onclick="sendMessage()"' existe encore
+    function sendMessage() {
+        executerEnvoiMessage();
+    }
+
+    // SÉCURITÉ 2 : Cet écouteur répond au clic direct sur le bouton orange
+    if (sendBtn) {
+        sendBtn.addEventListener("click", () => {
+            executerEnvoiMessage();
+        });
+    }
+
+    // Permet d'envoyer en pressant la touche "Entrée" du clavier
+    if (userInput) {
+        userInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                executerEnvoiMessage();
+            }
+        });
+    }
+
+    if (reconnectBtn) {
+        reconnectBtn.addEventListener("click", () => {
+            if (ws) { ws.close(); }
+            connectWebSocket();
+        });
+    }
+
+    // 4. Fonctions d'UI conformes à vos styles de bulles d'origine
+    function appendMessage(role, text) {
+        const row = document.createElement("div");
+        row.className = `message-row ${role}`;
+        const avatarText = role === "user" ? "ME" : "AG";
+        const messageClass = role === "user" ? "user-message" : "agent-message";
+
+        row.innerHTML = `
+            <div class="avatar">${avatarText}</div>
+            <div class="message ${messageClass}">${escapeHtml(text)}</div>
+        `;
+        chatMessages.appendChild(row);
+        scrollToBottom();
+    }
+
+    function appendChunk(text) {
+        if (!currentAgentMessageId) {
+            const row = document.createElement("div");
+            row.className = "message-row agent";
+            currentAgentMessageId = "msg-" + Date.now();
+            row.innerHTML = `
+                <div class="avatar">AG</div>
+                <div id="${currentAgentMessageId}" class="message agent-message streaming"></div>
+            `;
+            chatMessages.appendChild(row);
+        }
+        const block = document.getElementById(currentAgentMessageId);
+        if (block) {
+            block.textContent += text;
+            scrollToBottom();
+        }
+    }
+
+    function showTypingIndicator() {
+        removeTypingIndicator();
+        const indicator = document.createElement("div");
+        indicator.id = "ui-typing";
+        indicator.className = "message-row agent";
+        indicator.innerHTML = `
+            <div class="avatar">AG</div>
+            <div class="message agent-message typing">
+                <span></span><span></span><span></span>
+            </div>
+        `;
+        chatMessages.appendChild(indicator);
+        scrollToBottom();
+    }
+
+    function removeTypingIndicator() {
+        const element = document.getElementById("ui-typing");
+        if (element) element.remove();
+        if (currentAgentMessageId) {
+            const block = document.getElementById(currentAgentMessageId);
+            if (block) block.classList.remove("streaming");
+        }
+    }
+
+    function updateStatus(status) {
+        if (!statusDot || !statusText) return;
+        statusDot.className = "status-dot";
+        if (reconnectBtn) reconnectBtn.classList.remove("show");
+
+        if (status === "connected") {
+            statusDot.classList.add("connected");
+            statusText.textContent = "Connecté";
+            statusText.style.color = "";
+        } else if (status === "connecting") {
+            statusText.textContent = "Connexion...";
+            statusText.style.color = "";
+        } else {
+            statusDot.classList.add("error");
+            statusText.textContent = "Déconnecté";
+            statusText.style.color = "var(--danger)";
+            if (reconnectBtn) reconnectBtn.classList.add("show");
+        }
+    }
+
+    function enableInput(enable) {
+        if (!userInput || !sendBtn) return;
+        userInput.disabled = !enable;
+        sendBtn.disabled = !enable;
+        if (enable) userInput.focus();
+    }
+
+    function scrollToBottom() { chatMessages.scrollTop = chatMessages.scrollHeight; }
+    function escapeHtml(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+    // Lancement automatique du cycle au démarrage de la page
+    initSession();
+</script>
